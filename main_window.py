@@ -498,6 +498,10 @@ class MainWindow(QMainWindow):
             scale = scale or (2 if ipad or min(width, height) < 1000 else 3)
         if width and height and scale:
             points = QSizeF(width / scale, height / scale)
+            # With Display Zoom (iPad "More Space", iPhone "Larger Text") touches use WDA's points
+            zoomed = self.input_handler.wda.screen_size
+            if zoomed and abs(max(zoomed) * min(width, height) / (min(zoomed) * max(width, height)) - 1) < 0.02:
+                points = QSizeF(*((min(zoomed), max(zoomed)) if width < height else (max(zoomed), min(zoomed))))
             if frame_size is not None and (frame_size.width() > frame_size.height()) != (width > height):
                 points.transpose()  # rotated to landscape
         else:
