@@ -15,7 +15,7 @@ from enum import Enum
 from PyQt6.QtCore import QObject, QTimer, pyqtSignal
 
 import wda_project
-from doctor import model_name
+from doctor import device_kind, model_name
 
 logger = logging.getLogger(__name__)
 xcodebuild_logger = logging.getLogger('wda.xcodebuild')
@@ -180,6 +180,7 @@ class DeviceManager(QObject):
             'name': await self._lockdown.get_value(key='DeviceName'),
             'model': product_type,
             'model_name': model_name(product_type),
+            'kind': device_kind(product_type),
             'ios_version': self._lockdown.product_version,
             'udid': self._lockdown.identifier,
             # Native screen in pixels and its scale, e.g. 1179 x 2556 @3x
@@ -301,7 +302,7 @@ class DeviceManager(QObject):
                 ])
 
         if self._lockdown is None:
-            raise ConnectionError("no iPhone connected")
+            raise ConnectionError("no iPhone or iPad connected")
         apps = [
             {
                 'bundle_id': app['CFBundleIdentifier'],

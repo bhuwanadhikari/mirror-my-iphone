@@ -25,16 +25,16 @@ SERVER_URL_PATTERN = re.compile(r'ServerURLHere->(.+?)<-ServerURLHere')
 # xcodebuild output → what the user should do about it, checked in this order after a failed run
 _FAILURE_HINTS = [
     (re.compile(r'not (been )?(explicitly )?trusted|Untrusted Developer|invalid code signature', re.I),
-     "Trust the developer on the iPhone: Settings › General › VPN & Device Management › "
+     "Trust the developer on the iPhone or iPad: Settings › General › VPN & Device Management › "
      "Apple Development › Trust, then reconnect."),
     (re.compile(r'Developer ?Mode (is )?(disabled|not enabled|off)|DeveloperModeDisabled', re.I),
-     "Turn on Developer Mode: Settings › Privacy & Security › Developer Mode, then restart the iPhone."),
+     "Turn on Developer Mode: Settings › Privacy & Security › Developer Mode, then restart the iPhone or iPad."),
     (re.compile(r'device (is|was) locked|is passcode protected|Unlock .+ to Continue', re.I),
-     "Unlock the iPhone and keep it unlocked while WebDriverAgent starts, then reconnect."),
+     "Unlock the iPhone or iPad and keep it unlocked while WebDriverAgent starts, then reconnect."),
     (re.compile(r'maximum (number of )?(apps|App IDs)|App ID limit', re.I),
      "Your free Apple ID hit its limit of new app IDs (10 per week). Try again in a few days."),
     (re.compile(r'UI ?Automation|automation mode', re.I),
-     "Turn on Settings › Developer › Enable UI Automation on the iPhone, then reconnect."),
+     "Turn on Settings › Developer › Enable UI Automation on the iPhone or iPad, then reconnect."),
     (re.compile(r'No Account for Team|No signing certificate|requires a development team|'
                 r'No profiles for|Signing certificate is invalid', re.I),
      "Code signing failed. Open Xcode › Settings › Accounts and sign in with your Apple ID "

@@ -11,7 +11,7 @@ from urllib.parse import urlencode
 import paths
 
 NOT_RUNNING = ("Mirror my iPhone isn't running. Open the app (or run `mirror-my-iphone open`), "
-               "then connect the iPhone with a USB cable and unlock it.")
+               "then connect the iPhone or iPad with a USB cable and unlock it.")
 
 
 class AgentAPIError(Exception):
