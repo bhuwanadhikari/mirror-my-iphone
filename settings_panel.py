@@ -38,9 +38,9 @@ class SettingsPanel(QScrollArea):
         ]))
         layout.addWidget(self._group("Connection", [
             ("Screen source", self._combo(["Automatic", "USB video stream", "Screenshots"])),
-            ("", QCheckBox("Connect when an iPhone is plugged in", checked=True)),
+            ("", QCheckBox("Connect when an iPhone or iPad is plugged in", checked=True)),
             ("", QCheckBox("Start WebDriverAgent automatically", checked=True)),
-            ("", QCheckBox("Play iPhone audio on this Mac", checked=True)),
+            ("", QCheckBox("Play iPhone or iPad audio on this Mac", checked=True)),
         ]))
         layout.addWidget(self._group("General", [
             ("", QCheckBox("Run the doctor at every launch")),

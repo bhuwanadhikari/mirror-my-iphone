@@ -56,6 +56,11 @@ def model_name(product_type: str) -> str:
         return product_type
 
 
+def device_kind(product_type: str | None) -> str:
+    """'iPad13,4' → 'iPad', anything else → 'iPhone'. Used in messages shown to the user."""
+    return 'iPad' if (product_type or '').startswith('iPad') else 'iPhone'
+
+
 def _short_path(path: Path) -> str:
     return str(path).replace(str(Path.home()), '~', 1)
 

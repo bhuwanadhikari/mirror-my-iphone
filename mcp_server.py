@@ -18,12 +18,13 @@ from version import __version__
 PROTOCOL_VERSIONS = ('2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05')
 
 INSTRUCTIONS = """\
-These tools control a real iPhone connected to this Mac by USB, through the Mirror my iPhone app,
-which must be open. Coordinates are iPhone points: the pixels of the `screenshot` image, with (0, 0)
-at the top left. Start with `screenshot`. For exact positions of buttons, fields and cells, use
-`describe_ui`. Gestures return a screenshot of the result. To type, tap a text field first, then use
-`type_text`. To scroll down, swipe up. This is the user's own phone: ask before anything that is
-hard to undo, such as sending messages, buying, deleting data or changing security settings."""
+These tools control a real iPhone or iPad connected to this Mac by USB, through the Mirror my iPhone
+app, which must be open. On an iPad, read "iPhone" in the tool descriptions as "iPad". Coordinates
+are iPhone points: the pixels of the `screenshot` image, with (0, 0) at the top left. Start with
+`screenshot`. For exact positions of buttons, fields and cells, use `describe_ui`. Gestures return a
+screenshot of the result. To type, tap a text field first, then use `type_text`. To scroll down,
+swipe up. This is the user's own device: ask before anything that is hard to undo, such as sending
+messages, buying, deleting data or changing security settings."""
 
 _SCREENSHOT = {'screenshot': {'type': 'boolean', 'default': True,
                               'description': "Return a screenshot after the action (default true)"}}
@@ -67,7 +68,7 @@ TOOLS = [
                       "(Settings), com.apple.mobilesafari (Safari). list_apps has the rest.",
           {'bundle_id': {'type': 'string'}, **_SCREENSHOT}, ('bundle_id',)),
     _tool('list_apps', "List the apps on the iPhone with their bundle IDs."),
-    _tool('device_info', "The connected iPhone (name, model, iOS version), its screen size in points, and "
+    _tool('device_info', "The connected iPhone or iPad (name, model, iOS version), its screen size in points, and "
                          "whether touch control and the screen stream are working."),
 ]
 

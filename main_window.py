@@ -50,7 +50,7 @@ class ScreenView(QWidget):
         self._message = ""
         self.setAttribute(Qt.WidgetAttribute.WA_OpaquePaintEvent)
         self.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.show_message("Connect your iPhone with a USB cable.")
+        self.show_message("Connect your iPhone or iPad with a USB cable.")
 
     def set_points(self, size: QSizeF):
         self._points = size
@@ -354,13 +354,13 @@ class MainWindow(QMainWindow):
         self.setUnifiedTitleAndToolBarOnMac(True)
 
         self._home_action = self._action("Home", self._on_home, "Ctrl+Shift+H", "Go to the Home Screen (⇧⌘H)")
-        self._lock_action = self._action("Lock", self._on_lock, "Ctrl+L", "Lock the iPhone (⌘L)")
+        self._lock_action = self._action("Lock", self._on_lock, "Ctrl+L", "Lock the iPhone or iPad (⌘L)")
         self._volume_up_action = self._action("Vol +", lambda: self.input_handler.press_button('volumeUp'),
                                               tip="Volume up")
         self._volume_down_action = self._action("Vol −", lambda: self.input_handler.press_button('volumeDown'),
                                                 tip="Volume down")
         self._reconnect_action = self._action("Reconnect", self._on_reconnect, "Ctrl+R",
-                                              "Reconnect to the iPhone (⌘R)")
+                                              "Reconnect to the iPhone or iPad (⌘R)")
         self._sidebar_action = self._action("Sidebar", self._toggle_sidebar, "Meta+Ctrl+S",
                                             "Show or hide Doctor, Settings and Logs (⌃⌘S)")
         self._sidebar_action.setCheckable(True)
@@ -493,9 +493,15 @@ class MainWindow(QMainWindow):
         scale = self.input_handler.wda.scale or info.get('screen_scale')
         if not (width and height and scale) and frame_size is not None:
             width, height = frame_size.width(), frame_size.height()
-            scale = scale or (3 if min(width, height) >= 1000 else 2)
+            # Every iPad is @2x; iPhones with a 1000+ pixel wide screen are @3x
+            ipad = info.get('kind') == 'iPad'
+            scale = scale or (2 if ipad or min(width, height) < 1000 else 3)
         if width and height and scale:
             points = QSizeF(width / scale, height / scale)
+            # With Display Zoom (iPad "More Space", iPhone "Larger Text") touches use WDA's points
+            zoomed = self.input_handler.wda.screen_size
+            if zoomed and abs(max(zoomed) * min(width, height) / (min(zoomed) * max(width, height)) - 1) < 0.02:
+                points = QSizeF(*((min(zoomed), max(zoomed)) if width < height else (max(zoomed), min(zoomed))))
             if frame_size is not None and (frame_size.width() > frame_size.height()) != (width > height):
                 points.transpose()  # rotated to landscape
         else:
@@ -536,11 +542,16 @@ class MainWindow(QMainWindow):
 
     # --- Device connection handlers ---
 
+    def _device_kind(self, unknown: str = 'iPhone') -> str:
+        """'iPhone' or 'iPad' for the connected device, for messages; `unknown` when none is known."""
+        return self.device_manager.device_info.get('kind') or unknown
+
     def _on_device_connected(self, info: dict):
         details = [info.get('name'), info.get('model_name'), f"iOS {info.get('ios_version', '?')}"]
         self._device_label.setText(' · '.join(d for d in details if d))
         self._status_label.setText("Connected")
-        self.screen_view.show_message("Waiting for the iPhone's screen…\nUnlock the iPhone if it stays dark.")
+        kind = info.get('kind') or 'iPhone'
+        self.screen_view.show_message(f"Waiting for the {kind}'s screen…\nUnlock the {kind} if it stays dark.")
         self._update_screen_points()
 
         self._start_capture()
@@ -559,14 +570,14 @@ class MainWindow(QMainWindow):
         self._fps_label.setText("")
         self._battery_label.setText("")
         self._device_label.setText("")
-        self.screen_view.show_message("Connect your iPhone with a USB cable.")
+        self.screen_view.show_message("Connect your iPhone or iPad with a USB cable.")
         self._update_banner()
         self.doctor_panel.refresh_soon()
 
     def _on_connection_error(self, msg: str):
         first_line = msg.strip().splitlines()[0] if msg.strip() else "unknown error"
         self._status_label.setText(f"Connection failed: {first_line[:60]}")
-        self.screen_view.show_message(f"Couldn't connect to the iPhone:\n{first_line}\n\nRetrying… "
+        self.screen_view.show_message(f"Couldn't connect to the {self._device_kind()}:\n{first_line}\n\nRetrying… "
                                       "See the Doctor tab for help.")
 
     def _on_state_changed(self, state: ConnectionState):
@@ -577,7 +588,8 @@ class MainWindow(QMainWindow):
             ConnectionState.ERROR: "Connection failed",
         }
         if state == ConnectionState.CONNECTING and not self.screen_view.has_frame:
-            self.screen_view.show_message("Connecting…\nIf the iPhone asks, tap Trust.")
+            kind = self._device_kind('iPhone or iPad')
+            self.screen_view.show_message(f"Connecting…\nIf the {kind} asks, tap Trust.")
         if state != ConnectionState.ERROR:
             self._status_label.setText(labels.get(state, "?"))
 

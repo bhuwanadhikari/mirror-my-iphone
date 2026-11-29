@@ -50,6 +50,8 @@ class WDAClient:
         self.base_url = base_url
         self.session_id: str | None = None
         self.scale: float | None = None  # iPhone pixels per point, from /wda/screen
+        # Screen in points as WDA sees it; differs from pixels / scale when Display Zoom is on
+        self.screen_size: tuple[float, float] | None = None
         self._on_disconnect = on_disconnect
         self._http = requests.Session()
         self._actions: queue.Queue = queue.Queue()
@@ -83,7 +85,10 @@ class WDAClient:
                 # snapshots took ~100 ms per point: over 1 s per tap, up to 20 s per swipe.
                 'snapshotMaxDepth': 0,
             }})
-            self.scale = float(self._call('GET', '/wda/screen').get('scale') or 0) or None
+            screen = self._call('GET', '/wda/screen')
+            self.scale = float(screen.get('scale') or 0) or None
+            size = screen.get('screenSize') or {}
+            self.screen_size = (size['width'], size['height']) if size.get('width') and size.get('height') else None
             logger.info(f"WDA session {self.session_id} (screen scale {self.scale})")
             return True
         except requests.ConnectionError:
@@ -235,10 +240,14 @@ class WDAClient:
 
     def get_battery_info(self) -> dict:
         """Blocking — call off the UI thread."""
+        had_session = self.session_id is not None
         try:
             value = self._call('GET', '/wda/batteryInfo', timeout=3)
             return {'level': int(value.get('level', -1) * 100), 'state': value.get('state', 0)}
         except Exception:
+            # A relaunched WDA no longer knows the session: report it so a new one gets opened
+            if had_session and self.session_id is None and self._on_disconnect:
+                self._on_disconnect()
             return {}
 
 
