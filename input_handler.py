@@ -240,10 +240,14 @@ class WDAClient:
 
     def get_battery_info(self) -> dict:
         """Blocking — call off the UI thread."""
+        had_session = self.session_id is not None
         try:
             value = self._call('GET', '/wda/batteryInfo', timeout=3)
             return {'level': int(value.get('level', -1) * 100), 'state': value.get('state', 0)}
         except Exception:
+            # A relaunched WDA no longer knows the session: report it so a new one gets opened
+            if had_session and self.session_id is None and self._on_disconnect:
+                self._on_disconnect()
             return {}
 
 
